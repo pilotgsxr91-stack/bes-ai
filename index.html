@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>БЕС AI</title>
+  <style>
+    body {
+      margin: 0;
+      background: #101114;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      padding: 25px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #a78bfa;
+    }
+    main {
+      width: 90%;
+      max-width: 600px;
+      margin-top: 40px;
+    }
+    #chat {
+      height: 55vh;
+      overflow-y: auto;
+      background: #1b1c22;
+      border-radius: 15px;
+      padding: 15px;
+    }
+    .message {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: #292a33;
+    }
+    .user {
+      background: #493b70;
+    }
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #8b5cf6;
+      color: white;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>😈 БЕС AI</header>
+  <main>
+    <div id="chat">
+      <div class="message">БЕС: Ну что, хозяин, знакомиться будем?</div>
+    </div>
+    <div class="input-area">
+      <input id="message" placeholder="Напиши что-нибудь...">
+      <button onclick="sendMessage()">Отправить</button>
+    </div>
+  </main>
+  <script>
+    function sendMessage() {
+      const input = document.getElementById("message");
+      const chat = document.getElementById("chat");
+      if (!input.value.trim()) return;
+      const message = document.createElement("div");
+      message.className = "message user";
+      message.textContent = "Ты: " + input.value;
+      chat.appendChild(message);
+      input.value = "";
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>
