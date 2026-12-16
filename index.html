@@ -78,7 +78,7 @@
     </div>
   </main>
   <script>
-    
+    let history = JSON.parse(localStorage.getItem("besHistory") || "[]");
 async function sendMessage() {
     const input = document.getElementById("message");
     const chat = document.getElementById("chat");
@@ -90,7 +90,11 @@ async function sendMessage() {
     userMessage.className = "message user";
     userMessage.textContent = "Ты: " + text;
     chat.appendChild(userMessage);
-
+history.push({
+  role: "user",
+  parts: [{ text: text }]
+});
+localStorage.setItem("besHistory", JSON.stringify(history));
     input.value = "";
 
     const reply = document.createElement("div");
@@ -109,8 +113,9 @@ async function sendMessage() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    message: text
-                })
+  message: text,
+  history: history
+})
             }
         );
 
@@ -121,7 +126,11 @@ async function sendMessage() {
         }
 
         reply.textContent = "БЕС: " + (data.answer || "Пустой ответ");
-
+history.push({
+  role: "model",
+  parts: [{ text: data.answer || "Пустой ответ" }]
+});
+localStorage.setItem("besHistory", JSON.stringify(history));
     } catch (error) {
         reply.textContent = "БЕС: Ошибка связи с сервером: " + error.message;
     }
