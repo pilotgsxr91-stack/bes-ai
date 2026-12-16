@@ -78,17 +78,56 @@
     </div>
   </main>
   <script>
-    function sendMessage() {
-      const input = document.getElementById("message");
-      const chat = document.getElementById("chat");
-      if (!input.value.trim()) return;
-      const message = document.createElement("div");
-      message.className = "message user";
-      message.textContent = "Ты: " + input.value;
-      chat.appendChild(message);
-      input.value = "";
-      chat.scrollTop = chat.scrollHeight;
+    
+async function sendMessage() {
+    const input = document.getElementById("message");
+    const chat = document.getElementById("chat");
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message user";
+    userMessage.textContent = "Ты: " + text;
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    const reply = document.createElement("div");
+    reply.className = "message";
+    reply.textContent = "БЕС думает...";
+    chat.appendChild(reply);
+
+    chat.scrollTop = chat.scrollHeight;
+
+    try {
+        const response = await fetch(
+            "https://bes-ai-api.939deer3563.workers.dev/",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: text
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Ошибка сервера");
+        }
+
+        reply.textContent = "БЕС: " + (data.answer || "Пустой ответ");
+
+    } catch (error) {
+        reply.textContent = "БЕС: Ошибка связи с сервером: " + error.message;
     }
+
+    chat.scrollTop = chat.scrollHeight;
+}
   </script>
 </body>
 </html>
