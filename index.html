@@ -184,6 +184,12 @@ function speakText(text) {
 
   window.speechSynthesis.speak(speech);
 }
+    if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("БЕС SW:", error));
+  });
+    }
   </script>
 </body>
 </html>
