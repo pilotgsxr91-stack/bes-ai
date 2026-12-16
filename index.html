@@ -74,7 +74,8 @@
     </div>
     <div class="input-area">
       <input id="message" placeholder="Напиши что-нибудь...">
-      <button onclick="sendMessage()">Отправить</button>
+      <button onclick="startListening()" type="button">🎙️</button>
+<button onclick="sendMessage()">Отправить</button>
     </div>
   </main>
   <script>
@@ -136,6 +137,34 @@ localStorage.setItem("besHistory", JSON.stringify(history));
     }
 
     chat.scrollTop = chat.scrollHeight;
+}
+  
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Браузер не поддерживает распознавание речи");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "ru-RU";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = function(event) {
+    document.getElementById("message").value =
+      event.results[0][0].transcript;
+  };
+
+  recognition.onerror = function(event) {
+    alert("Ошибка микрофона: " + event.error);
+  };
+
+  recognition.start();
 }
   </script>
 </body>
