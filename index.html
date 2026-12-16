@@ -127,6 +127,7 @@ localStorage.setItem("besHistory", JSON.stringify(history));
         }
 
         reply.textContent = "БЕС: " + (data.answer || "Пустой ответ");
+      speakText(data.answer || "Пустой ответ");
 history.push({
   role: "model",
   parts: [{ text: data.answer || "Пустой ответ" }]
@@ -165,6 +166,21 @@ function startListening() {
   };
 
   recognition.start();
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "ru-RU";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
 }
   </script>
 </body>
