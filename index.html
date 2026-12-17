@@ -171,6 +171,18 @@
   justify-content: center;
   cursor: pointer;
   }
+  .mic-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ececec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  }
 </style>
 </head>
 <body>
@@ -185,7 +197,13 @@
     </div>
     <div class="input-area">
       <input id="message" placeholder="Напиши что-нибудь...">
-      <button onclick="startListening()" type="button">🎙️</button>
+      <button class="mic-btn" onclick="startListening()" type="button">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="2" width="6" height="12" rx="3"/>
+    <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+    <path d="M12 19v3"/>
+  </svg>
+      </button>
 <button class="send-btn" onclick="sendMessage()">↑</button>
     </div>
   </main>
