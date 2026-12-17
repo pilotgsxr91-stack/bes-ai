@@ -334,16 +334,24 @@ localStorage.setItem("besHistory", JSON.stringify(history));
             throw new Error(data.error || "Ошибка сервера");
         }
 
-        reply.textContent = "БЕС: ";
-await typeMessage(reply, data.answer || "Пустой ответ", 12);
-      reply.classList.remove("thinking");
+
+const answer = data.answer || "Пустой ответ";
+
+reply.textContent = "БЕС: ";
+reply.classList.remove("thinking");
 reply.classList.add("reply-ready");
-      speakText(data.answer || "Пустой ответ");
+
+speakText(answer);
+
+await typeMessage(reply, answer, 12);
+
 history.push({
-  role: "model",
-  parts: [{ text: data.answer || "Пустой ответ" }]
+    role: "model",
+    parts: [{ text: answer }]
 });
+
 localStorage.setItem("besHistory", JSON.stringify(history));
+
     } catch (error) {
         reply.textContent = "БЕС: Ошибка связи с сервером: " + error.message;
     }
