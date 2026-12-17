@@ -82,7 +82,7 @@
     border: 1px solid #454545;
   }
 
-  input {
+  textarea {
     flex: 1;
     min-width: 0;
     padding: 12px;
@@ -92,6 +92,14 @@
     background: transparent;
     color: white;
     font-size: 16px;
+    resize: none;
+min-height: 44px;
+max-height: 150px;
+overflow-y: auto;
+line-height: 22px;
+font-family: Arial, sans-serif;
+    box-sizing: border-box;
+height: 44px;
   }
 
   input::placeholder {
@@ -252,7 +260,7 @@
     
     </div>
     <div class="input-area">
-      <input id="message" placeholder="Напиши что-нибудь...">
+      <textarea id="message" placeholder="Напиши что-нибудь..." rows="1"></textarea>
       <button class="mic-btn" onclick="startListening()" type="button">
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="9" y="2" width="6" height="12" rx="3"/>
@@ -341,7 +349,19 @@ localStorage.setItem("besHistory", JSON.stringify(history));
 
     chat.scrollTop = chat.scrollHeight;
 }
-  
+  const messageField = document.getElementById("message");
+
+messageField.addEventListener("input", function() {
+  this.style.height = "44px";
+  this.style.height = Math.min(this.scrollHeight, 150) + "px";
+});
+
+messageField.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
 function startListening() {
   const SpeechRecognition =
     window.SpeechRecognition ||
