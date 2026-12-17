@@ -344,7 +344,8 @@ reply.classList.add("reply-ready");
 speakText(answer);
 
 await typeMessage(reply, answer, 12);
-
+reply.innerHTML = "БЕС: " + formatMessage(answer);
+      
 history.push({
     role: "model",
     parts: [{ text: answer }]
@@ -371,6 +372,17 @@ messageField.addEventListener("keydown", function(event) {
     sendMessage();
   }
 });
+    function formatMessage(text) {
+    const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    return escaped.replace(
+        /\*\*(.*?)\*\*/g,
+        "<strong>$1</strong>"
+    );
+    }
     function typeMessage(element, text, speed = 12) {
     return new Promise(resolve => {
         const chars = Array.from(text);
