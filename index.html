@@ -173,6 +173,8 @@ display: none;
   <script>
     let history = JSON.parse(localStorage.getItem("besHistory") || "[]");
 async function sendMessage() {
+  document.getElementById("welcome").style.display = "none";
+document.getElementById("chat").style.display = "flex";
     const input = document.getElementById("message");
     const chat = document.getElementById("chat");
     const text = input.value.trim();
