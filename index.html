@@ -334,7 +334,8 @@ localStorage.setItem("besHistory", JSON.stringify(history));
             throw new Error(data.error || "Ошибка сервера");
         }
 
-        reply.textContent = "БЕС: " + (data.answer || "Пустой ответ");
+        reply.textContent = "БЕС: ";
+await typeMessage(reply, data.answer || "Пустой ответ", 12);
       reply.classList.remove("thinking");
 reply.classList.add("reply-ready");
       speakText(data.answer || "Пустой ответ");
@@ -362,6 +363,26 @@ messageField.addEventListener("keydown", function(event) {
     sendMessage();
   }
 });
+    function typeMessage(element, text, speed = 12) {
+    return new Promise(resolve => {
+        const chars = Array.from(text);
+        let i = 0;
+
+        element.textContent = "";
+
+        function printNext() {
+            if (i < chars.length) {
+                element.textContent += chars[i];
+                i++;
+                setTimeout(printNext, speed);
+            } else {
+                resolve();
+            }
+        }
+
+        printNext();
+    });
+    }
 function startListening() {
   const SpeechRecognition =
     window.SpeechRecognition ||
