@@ -335,16 +335,15 @@ localStorage.setItem("besHistory", JSON.stringify(history));
         }
 
 
+
 const answer = data.answer || "Пустой ответ";
 
-reply.textContent = "БЕС: ";
 reply.classList.remove("thinking");
 reply.classList.add("reply-ready");
 
-speakText(answer);
-
-await typeMessage(reply, answer, 12);
 reply.innerHTML = "БЕС: " + formatMessage(answer);
+
+speakText(answer);
       
 history.push({
     role: "model",
