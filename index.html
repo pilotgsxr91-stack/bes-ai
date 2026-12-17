@@ -300,8 +300,7 @@ localStorage.setItem("besHistory", JSON.stringify(history));
     const reply = document.createElement("div");
     reply.className = "message thinking";
     reply.textContent = "БЕС думает...";
-  reply.classList.remove("thinking");
-reply.classList.add("reply-ready");
+  
     chat.appendChild(reply);
 
     chat.scrollTop = chat.scrollHeight;
@@ -328,6 +327,8 @@ reply.classList.add("reply-ready");
         }
 
         reply.textContent = "БЕС: " + (data.answer || "Пустой ответ");
+      reply.classList.remove("thinking");
+reply.classList.add("reply-ready");
       speakText(data.answer || "Пустой ответ");
 history.push({
   role: "model",
