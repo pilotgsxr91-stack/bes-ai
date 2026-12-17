@@ -7,66 +7,138 @@
   <title>БЕС AI</title>
   <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#101114">
-  <style>
-    body {
-      margin: 0;
-      background: #101114;
-      color: white;
-      font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-    }
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #212121;
+    color: #ececec;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  header {
+    width: 100%;
+    padding: 18px 22px;
+    font-size: 21px;
+    font-weight: 600;
+    color: #ececec;
+    border-bottom: 1px solid #303030;
+  }
+
+  main {
+    width: 92%;
+    max-width: 760px;
+    margin: 24px auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #chat {
+    height: 60vh;
+    min-height: 300px;
+    max-height: 650px;
+    overflow-y: auto;
+    background: transparent;
+    border-radius: 12px;
+    padding: 12px 4px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message {
+    width: fit-content;
+    max-width: 85%;
+    margin: 10px 0;
+    padding: 13px 16px;
+    border-radius: 18px;
+    background: #303030;
+    color: #ececec;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .user {
+    background: #303030;
+    margin-left: auto;
+    border-radius: 18px;
+  }
+
+  .input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    width: 100%;
+    background: #303030;
+    padding: 8px;
+    border-radius: 24px;
+    border: 1px solid #454545;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 18px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-size: 16px;
+  }
+
+  input::placeholder {
+    color: #999;
+  }
+
+  button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 20px;
+    background: #ececec;
+    color: #212121;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  #chat::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  #chat::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 600px) {
     header {
-      padding: 25px;
-      font-size: 28px;
-      font-weight: bold;
-      color: #a78bfa;
+      padding: 17px;
     }
+
     main {
-      width: 90%;
-      max-width: 600px;
-      margin-top: 40px;
-    }
-    #chat {
-      height: 55vh;
-      overflow-y: auto;
-      background: #1b1c22;
-      border-radius: 15px;
-      padding: 15px;
-    }
-    .message {
-      margin: 12px 0;
-      padding: 12px;
-      border-radius: 12px;
-      background: #292a33;
-    }
-    .user {
-      background: #493b70;
-    }
-    .input-area {
-      display: flex;
-      gap: 8px;
+      width: 94%;
       margin-top: 12px;
     }
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-      border-radius: 10px;
-      border: none;
-      font-size: 16px;
+
+    #chat {
+      height: 65vh;
     }
-    button {
-      padding: 12px 18px;
-      border: none;
-      border-radius: 10px;
-      background: #8b5cf6;
-      color: white;
-      font-size: 16px;
-    }
-  </style>
+  }
+</style>
+  
 </head>
 <body>
   <header>😈 БЕС AI</header>
