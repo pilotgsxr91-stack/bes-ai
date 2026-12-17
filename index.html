@@ -228,6 +228,17 @@
     transform: translateY(0);
   }
 }
+  .thinking {
+  opacity: 0.65;
+}
+
+.thinking.message {
+  animation: none;
+}
+
+.reply-ready {
+  animation: messageAppear 0.4s ease both;
+}
 </style>
 </head>
 <body>
@@ -287,8 +298,10 @@ localStorage.setItem("besHistory", JSON.stringify(history));
     input.value = "";
 
     const reply = document.createElement("div");
-    reply.className = "message";
+    reply.className = "message thinking";
     reply.textContent = "БЕС думает...";
+  reply.classList.remove("thinking");
+reply.classList.add("reply-ready");
     chat.appendChild(reply);
 
     chat.scrollTop = chat.scrollHeight;
