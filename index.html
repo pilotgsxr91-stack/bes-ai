@@ -190,6 +190,44 @@
   width: 24px;
   height: 24px;
 }
+  /* Плавное исчезновение приветствия */
+#welcome {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#welcome.welcome-hide {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+/* Плавное появление чата */
+#chat {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#chat.chat-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Анимация новых сообщений */
+.message {
+  animation: messageAppear 0.3s ease both;
+}
+
+@keyframes messageAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 </style>
 </head>
 <body>
@@ -217,13 +255,25 @@
   <script>
     let history = JSON.parse(localStorage.getItem("besHistory") || "[]");
 async function sendMessage() {
-  document.getElementById("welcome").style.display = "none";
-document.getElementById("chat").style.display = "flex";
+  
     const input = document.getElementById("message");
     const chat = document.getElementById("chat");
     const text = input.value.trim();
 
     if (!text) return;
+  const welcome = document.getElementById("welcome");
+
+welcome.classList.add("welcome-hide");
+
+chat.style.display = "flex";
+
+requestAnimationFrame(() => {
+  chat.classList.add("chat-show");
+});
+
+setTimeout(() => {
+  welcome.style.display = "none";
+}, 350);
 
     const userMessage = document.createElement("div");
     userMessage.className = "message user";
