@@ -247,14 +247,148 @@ textarea {
 .reply-ready {
   animation: messageAppear 0.4s ease both;
 }
+/* Новый главный экран БЕСа */
+#welcome {
+  width: 100%;
+  max-width: 620px;
+  margin: 35px auto 24px;
+  padding: 18px 12px;
+  text-align: left;
+}
+
+.home-greeting {
+  margin-bottom: 28px;
+}
+
+.home-greeting h1 {
+  font-size: 29px;
+  font-weight: 700;
+  margin-bottom: 9px;
+  color: #f3e8ff;
+}
+
+.home-greeting p {
+  color: #999;
+  font-size: 14px;
+}
+
+.home-label {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 13px;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.home-card {
+  background: linear-gradient(145deg, #29232e, #252525);
+  border: 1px solid #403346;
+  border-radius: 17px;
+  padding: 17px 14px;
+  color: #eee;
+  text-align: left;
+  min-height: 112px;
+  cursor: pointer;
+  transition: transform .2s, border-color .2s;
+}
+
+.home-card:active {
+  transform: scale(.97);
+}
+
+.home-icon {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.home-card strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.home-card span {
+  color: #999;
+  font-size: 12px;
+}
+
+.home-tip {
+  background: #29232e;
+  border: 1px solid #403346;
+  border-radius: 16px;
+  padding: 16px;
+  color: #bbb;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 400px) {
+  #welcome {
+    margin-top: 20px;
+    padding: 12px 5px;
+  }
+
+  .home-card {
+    padding: 14px 11px;
+  }
+}
+  
 </style>
 </head>
 <body>
   <header>😈 БЕС AI</header>
   <main>
     <div id="welcome">
-  <h1>Чем могу помочь?</h1>
-  <p>Я БЕС. Твой личный ИИ-помощник.</p>
+
+  <div class="home-greeting">
+    <h1>Привет, бро! 😈</h1>
+    <p>Я БЕС. Твой личный ИИ-помощник.</p>
+  </div>
+
+  <div class="home-label">Быстрый доступ</div>
+
+  <div class="home-grid">
+
+    <button class="home-card" type="button"
+      onclick="document.getElementById('message').value='Давай просто поболтаем';document.getElementById('message').focus()">
+      <div class="home-icon">💬</div>
+      <strong>Новый разговор</strong>
+      <span>Начнём общаться</span>
+    </button>
+
+    <button class="home-card" type="button"
+      onclick="document.getElementById('message').value='Расскажи, что ты обо мне помнишь';document.getElementById('message').focus()">
+      <div class="home-icon">🧠</div>
+      <strong>Моя память</strong>
+      <span>Что помнит БЕС</span>
+    </button>
+
+    <button class="home-card" type="button"
+      onclick="document.getElementById('message').value='Давай продолжим наши прошлые разговоры';document.getElementById('message').focus()">
+      <div class="home-icon">🕘</div>
+      <strong>История</strong>
+      <span>Продолжить общение</span>
+    </button>
+
+    <button class="home-card" type="button"
+      onclick="document.getElementById('message').value='Расскажи о своих возможностях';document.getElementById('message').focus()">
+      <div class="home-icon">⚙️</div>
+      <strong>Возможности</strong>
+      <span>Что умеет БЕС</span>
+    </button>
+
+  </div>
+
+  <div class="home-tip">
+    😈 <strong>БЕС на связи.</strong><br>
+    Не стесняйся задавать вопросы. Я всегда готов к разговору.
+  </div>
+
     </div>
     <div id="chat">
     
