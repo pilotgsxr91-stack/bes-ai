@@ -337,6 +337,31 @@ textarea {
     padding: 14px 11px;
   }
 }
+
+  .home-suggestions {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.suggestion {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 13px;
+  border: 1px solid #39313e;
+  background: #252525;
+  color: #ddd;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.suggestion:active {
+  background: #383040;
+  transform: scale(.98);
+}
   
 </style>
 </head>
@@ -388,6 +413,27 @@ textarea {
     😈 <strong>БЕС на связи.</strong><br>
     Не стесняйся задавать вопросы. Я всегда готов к разговору.
   </div>
+
+      <div class="home-suggestions">
+
+  <div class="home-label">Попробуй спросить</div>
+
+  <button class="suggestion"
+    onclick="document.getElementById('message').value='Расскажи мне что-нибудь необычное';document.getElementById('message').focus()">
+    ✨ Расскажи что-нибудь необычное
+  </button>
+
+  <button class="suggestion"
+    onclick="document.getElementById('message').value='Помоги придумать интересную идею';document.getElementById('message').focus()">
+    💡 Помоги придумать идею
+  </button>
+
+  <button class="suggestion"
+    onclick="document.getElementById('message').value='Давай обсудим что-нибудь интересное';document.getElementById('message').focus()">
+    🧠 Давай обсудим что-нибудь
+  </button>
+
+      </div>
 
     </div>
     <div id="chat">
