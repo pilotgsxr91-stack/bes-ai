@@ -341,6 +341,7 @@ const answer = data.answer || "Пустой ответ";
 reply.classList.remove("thinking");
 reply.classList.add("reply-ready");
 
+      await typeMessage(reply, "БЕС: " + answer, 12);
 reply.innerHTML = "БЕС: " + formatMessage(answer);
 
 speakText(answer);
