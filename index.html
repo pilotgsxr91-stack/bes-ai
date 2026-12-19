@@ -42,6 +42,7 @@
   }
 
   #chat {
+    display: none;
     height: 60vh;
     min-height: 300px;
     max-height: 650px;
@@ -140,9 +141,6 @@ textarea {
       margin-top: 12px;
     }
 #chat {
-  display: none;
-}
-    #chat {
       height: 65vh;
     }
   }
@@ -453,6 +451,14 @@ textarea {
   </main>
   <script>
     let history = JSON.parse(localStorage.getItem("besHistory") || "[]");
+    let chatId = localStorage.getItem("besChatId");
+    if (!chatId) {
+      chatId = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      }));
+      localStorage.setItem("besChatId", chatId);
+    }
 async function sendMessage() {
   
     const input = document.getElementById("message");
@@ -482,6 +488,7 @@ history.push({
   role: "user",
   parts: [{ text: text }]
 });
+history = history.slice(-20);
 localStorage.setItem("besHistory", JSON.stringify(history));
     input.value = "";
 
@@ -503,6 +510,7 @@ localStorage.setItem("besHistory", JSON.stringify(history));
                 },
                 body: JSON.stringify({
   message: text,
+  chatId: chatId,
   history: history
 })
             }
@@ -521,18 +529,33 @@ const answer = data.answer || "Пустой ответ";
 reply.classList.remove("thinking");
 reply.classList.add("reply-ready");
 
-  speakText(answer);
+let typingStarted = false;
 
-await typeMessage(reply, "БЕС: " + answer, 12);
+const startTyping = async () => {
+  if (typingStarted) return;
+  typingStarted = true;
 
-reply.innerHTML = "БЕС: " + formatMessage(answer);
-      
-history.push({
+  await typeMessage(reply, "БЕС: " + answer, 12);
+  reply.innerHTML = "БЕС: " + formatMessage(answer);
+
+  history.push({
     role: "model",
     parts: [{ text: answer }]
-});
+  });
+  history = history.slice(-20);
 
-localStorage.setItem("besHistory", JSON.stringify(history));
+  localStorage.setItem("besHistory", JSON.stringify(history));
+  chat.scrollTop = chat.scrollHeight;
+};
+
+const speechStarted = speakText(answer, startTyping);
+
+if (!speechStarted) {
+  startTyping();
+} else {
+  // Fallback if the browser does not fire the speech start event.
+  setTimeout(startTyping, 1500);
+}
 
     } catch (error) {
         reply.textContent = "БЕС: Ошибка связи с сервером: " + error.message;
@@ -698,9 +721,9 @@ function startListening() {
   recognition.start();
 }
 
-function speakText(text) {
-  if (!("speechSynthesis" in window)) {
-    return;
+function speakText(text, onStart) {
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    return false;
   }
 
   window.speechSynthesis.cancel();
@@ -710,7 +733,18 @@ function speakText(text) {
   speech.rate = 1;
   speech.pitch = 1;
 
+  let started = false;
+  const startOnce = () => {
+    if (started) return;
+    started = true;
+    if (typeof onStart === "function") onStart();
+  };
+
+  speech.onstart = startOnce;
+  speech.onerror = startOnce;
+
   window.speechSynthesis.speak(speech);
+  return true;
 }
     if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
