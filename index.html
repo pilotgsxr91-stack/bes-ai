@@ -50,7 +50,6 @@
     background: transparent;
     border-radius: 12px;
     padding: 12px 4px;
-    display: flex;
     flex-direction: column;
   }
 
@@ -450,7 +449,14 @@ textarea {
     </div>
   </main>
   <script>
-    let history = JSON.parse(localStorage.getItem("besHistory") || "[]");
+    let history = [];
+    try {
+      const storedHistory = JSON.parse(localStorage.getItem("besHistory") || "[]");
+      history = Array.isArray(storedHistory) ? storedHistory.slice(-20) : [];
+    } catch (error) {
+      console.warn("БЕС: локальная история повреждена, начинаю чистый список.", error);
+      history = [];
+    }
     let chatId = localStorage.getItem("besChatId");
     if (!chatId) {
       chatId = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
@@ -459,13 +465,15 @@ textarea {
       }));
       localStorage.setItem("besChatId", chatId);
     }
+let isSending = false;
 async function sendMessage() {
   
     const input = document.getElementById("message");
     const chat = document.getElementById("chat");
     const text = input.value.trim();
 
-    if (!text) return;
+    if (!text || isSending) return;
+    isSending = true;
   const welcome = document.getElementById("welcome");
 
 welcome.classList.add("welcome-hide");
@@ -559,6 +567,8 @@ if (!speechStarted) {
 
     } catch (error) {
         reply.textContent = "БЕС: Ошибка связи с сервером: " + error.message;
+    } finally {
+        isSending = false;
     }
 
     chat.scrollTop = chat.scrollHeight;
