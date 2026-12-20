@@ -360,6 +360,16 @@ textarea {
   transform: scale(.98);
 }
   
+
+  .chat-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border:1px solid #383838;border-radius:14px;background:#282828;color:#aaa;font-size:12px}
+  .chat-tools label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .chat-tools select{background:#383838;color:#eee;border:1px solid #505050;border-radius:9px;padding:6px 8px;font-size:12px;max-width:150px}
+  .voice-setting input{accent-color:#a78bfa}
+  .message p{margin:0 0 8px}.message p:last-child{margin-bottom:0}.message pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191919;padding:10px;border-radius:9px}.message code{font-family:monospace}
+  .reply-meta{margin-top:9px;padding-top:6px;border-top:1px solid #444;color:#999;font-size:10px}
+  .send-btn:disabled{opacity:.55;cursor:wait}
+  @media(max-width:420px){.chat-tools{font-size:11px}.chat-tools select{max-width:105px;padding:5px}}
+
 </style>
 </head>
 <body>
@@ -433,9 +443,13 @@ textarea {
       </div>
 
     </div>
-    <div id="chat">
-    
+    <div class="chat-tools" aria-label="Настройки Беса">
+      <label>Режим <select id="modeSelect" aria-label="Режим общения"><option value="normal">Обычный</option><option value="serious">Серьёзный</option><option value="bold">Дерзкий</option></select></label>
+      <label class="voice-setting"><input id="voiceToggle" type="checkbox" checked> Голос</label>
+      <label>Голос <select id="voiceSelect" aria-label="Голос озвучки"><option value="">Автоматический</option></select></label>
+      <label>Скорость <select id="voiceRate" aria-label="Скорость голоса"><option value="0.85">Медленно</option><option value="1" selected>Обычно</option><option value="1.15">Быстро</option><option value="1.3">Очень быстро</option></select></label>
     </div>
+    <div id="chat"></div>
     <div class="input-area">
       <textarea id="message" placeholder="Напиши что-нибудь..." rows="1"></textarea>
       <button class="mic-btn" onclick="startListening()" type="button">
@@ -471,6 +485,39 @@ textarea {
       }));
       localStorage.setItem("besChatId", chatId);
     }
+const modeSelect = document.getElementById("modeSelect");
+const voiceToggle = document.getElementById("voiceToggle");
+const voiceRate = document.getElementById("voiceRate");
+const voiceSelect = document.getElementById("voiceSelect");
+modeSelect.value = localStorage.getItem("besMode") || "normal";
+if (!modeSelect.value) modeSelect.value = "normal";
+voiceToggle.checked = localStorage.getItem("besVoiceEnabled") !== "false";
+voiceRate.value = localStorage.getItem("besVoiceRate") || "1";
+if (!voiceRate.value) voiceRate.value = "1";
+voiceSelect.value = localStorage.getItem("besVoiceURI") || "";
+function refreshSpeechVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const selected = localStorage.getItem("besVoiceURI") || voiceSelect.value || "";
+  const voices = window.speechSynthesis.getVoices();
+  voiceSelect.replaceChildren(new Option("Автоматический", ""));
+  const russianVoices = voices.filter(voice => /^ru([_-]|$)/i.test(voice.lang));
+  const available = russianVoices.length ? russianVoices : voices;
+  for (const voice of available) {
+    const option = new Option(`${voice.name} (${voice.lang})`, voice.voiceURI);
+    voiceSelect.add(option);
+  }
+  voiceSelect.value = [...voiceSelect.options].some(option => option.value === selected) ? selected : "";
+}
+refreshSpeechVoices();
+if ("speechSynthesis" in window) window.speechSynthesis.addEventListener("voiceschanged", refreshSpeechVoices);
+modeSelect.addEventListener("change", () => localStorage.setItem("besMode", modeSelect.value));
+voiceToggle.addEventListener("change", () => {
+  localStorage.setItem("besVoiceEnabled", String(voiceToggle.checked));
+  if (!voiceToggle.checked && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+voiceRate.addEventListener("change", () => localStorage.setItem("besVoiceRate", voiceRate.value));
+voiceSelect.addEventListener("change", () => localStorage.setItem("besVoiceURI", voiceSelect.value));
+
 let isSending = false;
 async function sendMessage() {
   
@@ -480,6 +527,7 @@ async function sendMessage() {
 
     if (!text || isSending) return;
     isSending = true;
+    document.querySelector(".send-btn").disabled = true;
   const welcome = document.getElementById("welcome");
 
 welcome.classList.add("welcome-hide");
@@ -515,20 +563,27 @@ localStorage.setItem("besHistory", JSON.stringify(history));
     chat.scrollTop = chat.scrollHeight;
 
     try {
-        const response = await fetch(
+        const controller = new AbortController();
+        const requestTimer = setTimeout(() => controller.abort(), 65000);
+        let response;
+        try {
+          response = await fetch(
             "https://bes-ai-api.939deer3563.workers.dev/",
             {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-  message: text,
-  chatId: chatId,
-  history: history
-})
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
+              body: JSON.stringify({
+                message: text,
+                chatId: chatId,
+                history: history,
+                mode: modeSelect.value
+              })
             }
-        );
+          );
+        } finally {
+          clearTimeout(requestTimer);
+        }
 
         const data = await response.json();
 
@@ -543,38 +598,35 @@ const answer = data.answer || "Пустой ответ";
 reply.classList.remove("thinking");
 reply.classList.add("reply-ready");
 
-let typingStarted = false;
-
-const startTyping = async () => {
-  if (typingStarted) return;
-  typingStarted = true;
-
-  await typeMessage(reply, "БЕС: " + answer, 12);
-  reply.innerHTML = "БЕС: " + formatMessage(answer);
-
-  history.push({
-    role: "model",
-    parts: [{ text: answer }]
-  });
-  history = history.slice(-20);
-
-  localStorage.setItem("besHistory", JSON.stringify(history));
-  chat.scrollTop = chat.scrollHeight;
-};
-
-const speechStarted = speakText(answer, startTyping);
-
-if (!speechStarted) {
-  startTyping();
-} else {
-  // Fallback if the browser does not fire the speech start event.
-  setTimeout(startTyping, 1500);
+// Show the complete answer immediately. Voice starts independently, so a slow
+// speech engine can no longer hold the text animation hostage.
+reply.innerHTML = "БЕС: " + formatMessage(answer);
+if (data.provider || data.tools?.length) {
+  const meta = document.createElement("div");
+  meta.className = "reply-meta";
+  const providerName = data.provider === "gemini" ? "Gemini" : data.provider === "groq" ? "Groq" : "БЕС";
+  const toolNames = (data.tools || []).map(tool => tool === "code_execution" ? "вычисления" : tool);
+  meta.textContent = [providerName, ...toolNames].join(" · ");
+  reply.appendChild(meta);
 }
 
+history.push({
+  role: "model",
+  parts: [{ text: answer }]
+});
+history = history.slice(-20);
+localStorage.setItem("besHistory", JSON.stringify(history));
+
+// Start TTS after painting the text; do not wait for speech.onstart.
+requestAnimationFrame(() => speakText(answer));
+chat.scrollTop = chat.scrollHeight;
+
     } catch (error) {
-        reply.textContent = "БЕС: Ошибка связи с сервером: " + error.message;
+        const reason = error?.name === "AbortError" ? "Сервер слишком долго не отвечает. Попробуй ещё раз." : (error?.message || "Неизвестная ошибка");
+        reply.textContent = "БЕС: Ошибка связи с сервером: " + reason;
     } finally {
         isSending = false;
+        document.querySelector(".send-btn").disabled = false;
     }
 
     chat.scrollTop = chat.scrollHeight;
@@ -737,29 +789,58 @@ function startListening() {
   recognition.start();
 }
 
-function speakText(text, onStart) {
-  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-    return false;
+function restoreVisibleHistory() {
+  if (!history.length) return;
+  const welcome = document.getElementById("welcome");
+  const chat = document.getElementById("chat");
+  welcome.style.display = "none";
+  chat.style.display = "flex";
+  chat.classList.add("chat-show");
+  for (const item of history.slice(-20)) {
+    const value = item?.parts?.map(part => part?.text || "").join("") || "";
+    if (!value) continue;
+    const bubble = document.createElement("div");
+    bubble.className = "message " + (item.role === "user" ? "user" : "reply-ready");
+    if (item.role === "user") bubble.textContent = "Ты: " + value;
+    else bubble.innerHTML = "БЕС: " + formatMessage(value);
+    chat.appendChild(bubble);
   }
+  chat.scrollTop = chat.scrollHeight;
+}
+restoreVisibleHistory();
 
+function speakText(text, onStart) {
+  if (!voiceToggle.checked) return false;
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
   window.speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "ru-RU";
-  speech.rate = 1;
-  speech.pitch = 1;
-
+  const rate = Math.max(0.75, Math.min(1.35, Number(voiceRate.value) || 1));
+  // Split long replies into sentence-sized pieces. The first part can start
+  // speaking without waiting for one enormous utterance to be prepared.
+  const chunks = String(text).match(/[^.!?\n]+[.!?]?|\n+/g) || [String(text)];
+  const queue = [];
+  let buffer = "";
+  for (const part of chunks) {
+    const next = (buffer + " " + part).trim();
+    if (next.length > 240 && buffer) { queue.push(buffer); buffer = part.trim(); }
+    else buffer = next;
+  }
+  if (buffer) queue.push(buffer);
   let started = false;
-  const startOnce = () => {
-    if (started) return;
-    started = true;
-    if (typeof onStart === "function") onStart();
-  };
-
-  speech.onstart = startOnce;
-  speech.onerror = startOnce;
-
-  window.speechSynthesis.speak(speech);
+  for (const chunk of queue) {
+    const speech = new SpeechSynthesisUtterance(chunk);
+    speech.lang = "ru-RU";
+    speech.rate = rate;
+    speech.pitch = 1;
+    const selectedVoice = voiceSelect.value;
+    if (selectedVoice) {
+      const match = window.speechSynthesis.getVoices().find(voice => voice.voiceURI === selectedVoice);
+      if (match) speech.voice = match;
+    }
+    speech.onstart = () => {
+      if (!started) { started = true; if (typeof onStart === "function") onStart(); }
+    };
+    window.speechSynthesis.speak(speech);
+  }
   return true;
 }
     if ("serviceWorker" in navigator) {
